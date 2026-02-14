@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlannerPro - Organize sua Vida</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root{
+      --primary-black:#0a0a0a;
+      --secondary-black:#141414;
+      --panel:#1a1a1a;
+      --dark-blue:#1e3a8a;
+      --medium-blue:#2563eb;
+      --light-blue:#3b82f6;
+      --accent-blue:#60a5fa;
+
+      --danger:#ef4444;
+      --success:#22c55e;
+      --warn:#f59e0b;
+
+      --stroke: rgba(59,130,246,.22);
+      --stroke-strong: rgba(59,130,246,.42);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+    }
+
+    body{
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, var(--primary-black) 0%, var(--secondary-black) 55%, rgba(30,58,138,.35) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      position: relative;
+    }
+
+    /* fundo minimalista */
+    .background-animation{
+      position: fixed; inset: 0; z-index: 0;
+      overflow: hidden; pointer-events: none;
+    }
+    .floating-circle{
+      position:absolute; border-radius:50%;
+      background: radial-gradient(circle, rgba(30,58,138,.14) 0%, transparent 70%);
+      animation: float 22s infinite ease-in-out;
+      filter: blur(.2px);
+    }
+    .circle1{ width:320px; height:320px; top:8%; left:8%; animation-delay:0s;}
+    .circle2{ width:220px; height:220px; top:58%; right:12%; animation-delay:6s;}
+    .circle3{ width:260px; height:260px; bottom:8%; left:52%; animation-delay:11s;}
+    @keyframes float{
+      0%,100%{ transform:translate(0,0) scale(1); opacity:.25;}
+      50%{ transform:translate(55px,40px) scale(1.08); opacity:.55;}
+    }
+
+    .container{
+      position:relative; z-index:1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Auth */
+    .auth-screen{
+      min-height: 100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-card{
+      width:100%;
+      max-width: 470px;
+      padding: 52px 42px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(26,26,26,.96) 0%, rgba(30,58,138,.18) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--stroke);
+      box-shadow:
+        0 22px 70px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.10);
+      animation: slideUp .6s ease-out;
+    }
+    @keyframes slideUp{
+      from { opacity:0; transform: translateY(28px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    .logo{ text-align:center; margin-bottom: 36px; }
+    .logo h1{
+      font-size: 2.4em;
+      background: linear-gradient(135deg, var(--light-blue) 0%, var(--accent-blue) 100%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color: transparent;
+      background-clip:text;
+      margin-bottom: 10px;
+      letter-spacing: .2px;
+    }
+    .logo p{ color: var(--muted); font-size: .95em; }
+
+    .form-row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group{ margin-bottom: 18px; }
+    .form-group label{
+      display:block;
+      color: rgba(255,255,255,.78);
+      margin-bottom: 8px;
+      font-size: .9em;
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+    input, textarea, select{
+      width:100%;
+      padding: 14px 14px;
+      background: rgba(10,10,10,.62);
+      border: 1px solid rgba(59,130,246,.28);
+      border-radius: 12px;
+      color: white;
+      font-size: 1em;
+      transition: all .25s ease;
+    }
+    select{ appearance: none; cursor: pointer; }
+    input:focus, textarea:focus, select:focus{
+      outline:none;
+      border-color: rgba(96,165,250,.9);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.18), 0 0 22px rgba(59,130,246,.22);
+      transform: translateY(-1px);
+    }
+    textarea{
+      min-height: 140px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .btn-primary{
+      width:100%;
+      padding: 14px 16px;
+      border:none;
+      border-radius: 12px;
+      cursor:pointer;
+      font-size: 1.06em;
+      font-weight: 700;
+      color:white;
+      background: linear-gradient(135deg, var(--dark-blue) 0%, var(--light-blue) 100%);
+      box-shadow: 0 12px 34px rgba(37,99,235,.28);
+      transition: all .25s ease;
+    }
+    .btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 16px 42px rgba(37,99,235,.48); }
+    .btn-primary:active{ transform: translateY(-1px); }
+
+    .btn-secondary{
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(10,10,10,.45);
+      color: rgba(255,255,255,.86);
+      cursor:pointer;
+      transition: all .2s ease;
+      font-size: .95em;
+      font-weight: 600;
+    }
+    .btn-secondary:hover{ border-color: var(--stroke-strong); transform: translateY(-1px); }
+
+    .btn-success{
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(34,197,94,.55);
+      background: rgba(34,197,94,.16);
+      color: #6ee7b7;
+      cursor:pointer;
+      transition: all .2s ease;
+      font-size: .9em;
+      font-weight: 700;
+    }
+    .btn-success:hover{ background: rgba(34,197,94,.26); transform: translateY(-1px); }
+
+    .btn-danger{
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(239,68,68,.55);
+      background: rgba(239,68,68,.16);
+      color: #ff7b7b;
+      cursor:pointer;
+      transition: all .2s ease;
+      font-size: .9em;
+      font-weight: 700;
+    }
+    .btn-danger:hover{ background: rgba(239,68,68,.26); transform: translateY(-1px); }
+
+    .btn-warn{
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245,158,11,.55);
+      background: rgba(245,158,11,.16);
+      color: #fbbf24;
+      cursor:pointer;
+      transition: all .2s ease;
+      font-size: .9em;
+      font-weight: 700;
+    }
+    .btn-warn:hover{ background: rgba(245,158,11,.26); transform: translateY(-1px); }
+
+    .toggle-auth{
+      text-align:center;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .95em;
+    }
+    .toggle-auth a{
+      color: var(--accent-blue);
+      text-decoration:none;
+      font-weight: 800;
+      cursor:pointer;
+    }
+    .toggle-auth a:hover{ text-decoration: underline; }
+
+    /* App shell */
+    .app{
+      display:none;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      animation: fadeIn .4s ease-in;
+    }
+    @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 16px 0;
+      background: linear-gradient(180deg, rgba(10,10,10,.76) 0%, rgba(10,10,10,.30) 100%);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner{
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 220px;
+    }
+    .brand-badge{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(30,58,138,.95) 0%, rgba(59,130,246,.95) 100%);
+      box-shadow: 0 12px 28px rgba(37,99,235,.25), inset 0 1px 0 rgba(255,255,255,.18);
+      display:flex; align-items:center; justify-content:center;
+      font-weight: 900;
+    }
+    .brand-title{
+      line-height: 1.1;
+    }
+    .brand-title strong{
+      display:block;
+      letter-spacing:.3px;
+      background: linear-gradient(135deg, var(--light-blue) 0%, var(--accent-blue) 100%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color: transparent;
+      background-clip:text;
+      font-size: 1.1em;
+    }
+    .brand-title span{ color: var(--muted); font-size: .9em; }
+
+    .nav{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:center;
+      flex: 1;
+    }
+    .tab{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(59,130,246,.16);
+      background: rgba(10,10,10,.35);
+      color: rgba(255,255,255,.80);
+      cursor:pointer;
+      transition: all .2s ease;
+      display:flex; align-items:center; gap: 8px;
+      user-select:none;
+      font-size: .95em;
+      font-weight: 600;
+    }
+    .tab:hover{ transform: translateY(-1px); border-color: rgba(59,130,246,.35); }
+    .tab.active{
+      background: linear-gradient(145deg, rgba(30,58,138,.35) 0%, rgba(59,130,246,.15) 100%);
+      border-color: rgba(96,165,250,.55);
+      box-shadow: 0 14px 34px rgba(37,99,235,.16), inset 0 1px 0 rgba(255,255,255,.12);
+      color: rgba(255,255,255,.95);
+    }
+
+    .userbox{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 220px;
+      justify-content: flex-end;
+    }
+    .avatar{
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(30,58,138,.95) 0%, rgba(59,130,246,.95) 100%);
+      display:flex; align-items:center; justify-content:center;
+      font-weight: 900;
+      box-shadow: 0 12px 26px rgba(37,99,235,.22);
+    }
+    .logout{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(239,68,68,.5);
+      background: rgba(239,68,68,.14);
+      color: #ff7b7b;
+      cursor:pointer;
+      transition: all .2s ease;
+      font-size: .95em;
+      font-weight: 600;
+    }
+    .logout:hover{ transform: translateY(-1px); background: rgba(239,68,68,.22); }
+
+    /* Views */
+    .view{
+      display:none;
+      padding: 22px 0 50px;
+    }
+    .view.active{ display:block; }
+
+    .page-title{
+      display:flex;
+      align-items:flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .page-title h2{
+      font-size: 1.8em;
+      letter-spacing: .2px;
+    }
+    .page-title p{ color: var(--muted); margin-top: 6px; }
+    .page-title .right{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .panel{
+      grid-column: span 12;
+      background: linear-gradient(145deg, rgba(26,26,26,.95) 0%, rgba(30,58,138,.18) 100%);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      box-shadow: 0 18px 54px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.10);
+      padding: 18px;
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .kpi{
+      grid-column: span 3;
+      background: rgba(10,10,10,.38);
+      border: 1px solid rgba(59,130,246,.18);
+      border-radius: 16px;
+      padding: 14px 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      min-height: 86px;
+    }
+    .kpi .label{ color: var(--muted); font-size: .9em; }
+    .kpi .value{ font-size: 1.35em; font-weight: 900; margin-top: 6px; }
+    .kpi .sub{ color: rgba(255,255,255,.58); font-size: .85em; margin-top: 6px; }
+
+    .split{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+      justify-content: space-between;
+      margin: 8px 0 12px;
+    }
+    .toolbar .left, .toolbar .right{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      overflow:hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(59,130,246,.18);
+    }
+    .table th, .table td{
+      padding: 12px 12px;
+      text-align:left;
+      font-size: .95em;
+      border-bottom: 1px solid rgba(59,130,246,.14);
+    }
+    .table th{
+      color: rgba(255,255,255,.78);
+      background: rgba(10,10,10,.44);
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .table td{ color: rgba(255,255,255,.86); background: rgba(10,10,10,.22); }
+    .pill{
+      display:inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(59,130,246,.22);
+      background: rgba(30,58,138,.12);
+      color: rgba(255,255,255,.86);
+      font-size: .84em;
+      font-weight: 800;
+      letter-spacing: .15px;
+      white-space: nowrap;
+    }
+    .pill.income{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.10); }
+    .pill.expense{ border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.10); }
+    .pill.completed{ border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.10); }
+    .pill.pending{ border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.10); }
+
+    .empty{
+      color: var(--muted);
+      text-align:center;
+      padding: 18px 10px;
+      font-size: .95em;
+    }
+
+    .charts{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .chart-box{
+      background: rgba(10,10,10,.30);
+      border: 1px solid rgba(59,130,246,.18);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .chart-title{
+      display:flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chart-title strong{ color: rgba(255,255,255,.88); }
+    .chart-title span{ color: var(--muted); font-size: .9em; }
+
+    canvas{ width: 100%; height: 220px; display:block; }
+
+    .legend{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      margin-top: 10px;
+    }
+    .legend-item{
+      display:flex;
+      gap: 8px;
+      align-items:center;
+      color: rgba(255,255,255,.78);
+      font-size: .9em;
+    }
+    .dot{
+      width: 10px; height: 10px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.06);
+    }
+
+    /* Progress bar */
+    .progress-bar{
+      width: 100%;
+      height: 12px;
+      background: rgba(10,10,10,.5);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(59,130,246,.18);
+      margin-top: 8px;
+    }
+    .progress-fill{
+      height: 100%;
+      background: linear-gradient(90deg, var(--dark-blue) 0%, var(--light-blue) 100%);
+      border-radius: 999px;
+      transition: width .3s ease;
+    }
+
+    /* Modal: relevo + gradient ramp */
+    .modal{
+      display:none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.82);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      padding: 18px;
+      align-items:center;
+      justify-content:center;
+      animation: fadeIn .2s ease;
+    }
+    .modal.show{ display:flex; }
+
+    .modal-content{
+      width:100%;
+      max-width: 760px;
+      max-height: 86vh;
+      overflow:auto;
+      border-radius: 22px;
+      padding: 26px 22px;
+      background: linear-gradient(145deg, rgba(26,26,26,.98) 0%, rgba(30,58,138,.34) 100%);
+      border: 1px solid rgba(96,165,250,.34);
+      box-shadow:
+        0 26px 90px rgba(0,0,0,.62),
+        inset 0 2px 0 rgba(255,255,255,.10),
+        inset 0 -1px 0 rgba(0,0,0,.35);
+      animation: popUp .35s cubic-bezier(.68,-.55,.265,1.55);
+      position:relative;
+    }
+    @keyframes popUp{
+      0%{ opacity:0; transform: scale(.86) translateY(22px); }
+      100%{ opacity:1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(59,130,246,.18);
+    }
+    .modal-header h3{
+      font-size: 1.35em;
+      background: linear-gradient(135deg, var(--light-blue) 0%, var(--accent-blue) 100%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color: transparent;
+      background-clip:text;
+    }
+    .close{
+      width: 38px; height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(239,68,68,.55);
+      background: rgba(239,68,68,.14);
+      color: #ff7b7b;
+      cursor:pointer;
+      font-size: 1.25em;
+      display:flex; align-items:center; justify-content:center;
+      transition: all .2s ease;
+    }
+    .close:hover{ transform: rotate(90deg); background: rgba(239,68,68,.22); }
+
+    .item-card{
+      background: rgba(10,10,10,.22);
+      border: 1px solid rgba(59,130,246,.18);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: all .2s ease;
+    }
+    .item-card:hover{ border-color: rgba(59,130,246,.35); }
+    .item-card.completed{
+      opacity: .7;
+      border-color: rgba(34,197,94,.25);
+    }
+    .item-header{
+      display:flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .item-actions{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .budget-item{
+      background: rgba(10,10,10,.22);
+      border: 1px solid rgba(59,130,246,.18);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .budget-header{
+      display:flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .budget-cat{
+      font-weight: 900;
+      font-size: 1.05em;
+    }
+    .budget-values{
+      display:flex;
+      gap: 12px;
+      font-size: .9em;
+      color: var(--muted);
+    }
+
+    /* responsive */
+    @media (max-width: 1100px){
+      .kpi{ grid-column: span 6; }
+      .split{ grid-template-columns: 1fr; }
+      canvas{ height: 240px; }
+    }
+    @media (max-width: 760px){
+      .auth-card{ padding: 44px 26px; }
+      .topbar-inner{ flex-wrap: wrap; }
+      .brand, .userbox{ min-width: unset; width: 100%; justify-content: space-between; }
+      .nav{ width: 100%; justify-content: flex-start; }
+      .kpi{ grid-column: span 12; }
+      .form-row{ grid-template-columns: 1fr; }
+      .page-title{ flex-direction: column; align-items: flex-start; }
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar{ width: 10px; }
+    ::-webkit-scrollbar-track{ background: var(--primary-black); }
+    ::-webkit-scrollbar-thumb{
+      background: linear-gradient(135deg, rgba(30,58,138,.9) 0%, rgba(59,130,246,.9) 100%);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover{ background: rgba(59,130,246,.95); }
+
+    .hidden{ display:none !important; }
+  </style>
+</head>
+
+<body>
+  <div class="background-animation">
+    <div class="floating-circle circle1"></div>
+    <div class="floating-circle circle2"></div>
+    <div class="floating-circle circle3"></div>
+  </div>
+
+  <!-- AUTH -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="logo">
+        <h1>PlannerPro</h1>
+        <p>Planejamento controlável, dinâmico e bonito</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="seu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" required />
+        </div>
+        <button class="btn-primary" type="submit">Entrar</button>
+        <div class="toggle-auth">Não tem conta? <a id="showRegister">Cadastre-se</a></div>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="registerName">Nome completo</label>
+          <input id="registerName" type="text" placeholder="João Silva" required />
+        </div>
+        <div class="form-group">
+          <label for="registerUsername">Nome de usuário</label>
+          <input id="registerUsername" type="text" placeholder="joaosilva" required />
+        </div>
+        <div class="form-group">
+          <label for="registerEmail">Email</label>
+          <input id="registerEmail" type="email" placeholder="seu@email.com" required />
+        </div>
+        <div class="form-group">
+          <label for="registerPassword">Senha</label>
+          <input id="registerPassword" type="password" placeholder="••••••••" required />
+        </div>
+        <button class="btn-primary" type="submit">Criar conta</button>
+        <div class="toggle-auth">Já tem conta? <a id="showLogin">Fazer login</a></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div class="app" id="app">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">PP</div>
+          <div class="brand-title">
+            <strong>PlannerPro</strong>
+            <span id="welcomeLine">Bem-vindo</span>
+          </div>
+        </div>
+
+        <nav class="nav" id="navTabs">
+          <div class="tab active" data-view="home">🏠 Home</div>
+          <div class="tab" data-view="finance">💰 Finanças</div>
+          <div class="tab" data-view="budget">📊 Orçamento</div>
+          <div class="tab" data-view="daily">📅 Dia a dia</div>
+          <div class="tab" data-view="ideas">💡 Ideias</div>
+          <div class="tab" data-view="goals">🎯 Metas</div>
+          <div class="tab" data-view="habits">✅ Hábitos</div>
+          <div class="tab" data-view="notes">📝 Notas</div>
+        </nav>
+
+        <div class="userbox">
+          <div class="avatar" id="userAvatar">U</div>
+          <button class="logout" id="logoutBtn">Sair</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- HOME -->
+      <section class="view active" id="view-home">
+        <div class="page-title">
+          <div>
+            <h2>Resumo geral</h2>
+            <p>Um painel rápido com o que importa agora.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="quickAddFinance">+ Transação</button>
+            <button class="btn-secondary" id="quickAddTask">+ Tarefa</button>
+            <button class="btn-secondary" id="quickAddIdea">+ Ideia</button>
+            <button class="btn-secondary" id="exportData">📥 Exportar</button>
+            <button class="btn-secondary" id="importData">📤 Importar</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="label">Saldo (mês)</div>
+              <div class="value" id="kpiMonthBalance">R$ 0,00</div>
+              <div class="sub" id="kpiMonthLine">Receitas 0 • Despesas 0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Saldo (total)</div>
+              <div class="value" id="kpiTotalBalance">R$ 0,00</div>
+              <div class="sub" id="kpiTotalLine">Entradas 0 • Saídas 0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Tarefas</div>
+              <div class="value" id="kpiTasks">0 / 0</div>
+              <div class="sub">
+                <div class="progress-bar">
+                  <div class="progress-fill" id="kpiTasksProgress" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="label">Ideias</div>
+              <div class="value" id="kpiIdeas">0</div>
+              <div class="sub" id="kpiIdeasSub">última: —</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Metas</div>
+              <div class="value" id="kpiGoals">0 / 0</div>
+              <div class="sub">
+                <div class="progress-bar">
+                  <div class="progress-fill" id="kpiGoalsProgress" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="label">Hábitos</div>
+              <div class="value" id="kpiHabits">0</div>
+              <div class="sub">hábitos monitorados</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Notas</div>
+              <div class="value" id="kpiNotes">0</div>
+              <div class="sub">anotações rápidas</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Última transação</div>
+              <div class="value" id="kpiLastTx">—</div>
+              <div class="sub" id="kpiLastTxSub">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINANCE -->
+      <section class="view" id="view-finance">
+        <div class="page-title">
+          <div>
+            <h2>Gestão Financeira</h2>
+            <p>Registre transações, categorize e visualize em gráficos.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddFinance">+ Adicionar transação</button>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="toolbar">
+              <div class="left">
+                <div class="form-group" style="margin:0; min-width: 200px;">
+                  <label for="financeMonth" style="margin-bottom:6px;">Mês</label>
+                  <input id="financeMonth" type="month" />
+                </div>
+                <div class="form-group" style="margin:0; min-width: 200px;">
+                  <label for="financeFilterType" style="margin-bottom:6px;">Filtro</label>
+                  <select id="financeFilterType">
+                    <option value="all">Tudo</option>
+                    <option value="income">Receitas</option>
+                    <option value="expense">Despesas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="right">
+                <div class="pill income" id="financeIncomePill">Receitas: R$ 0,00</div>
+                <div class="pill expense" id="financeExpensePill">Despesas: R$ 0,00</div>
+                <div class="pill" id="financeBalancePill">Saldo: R$ 0,00</div>
+              </div>
+            </div>
+
+            <div style="overflow:auto;">
+              <table class="table" id="financeTable">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="financeTbody"></tbody>
+              </table>
+              <div class="empty hidden" id="financeEmpty">Sem transações neste período.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="charts">
+              <div class="chart-box">
+                <div class="chart-title">
+                  <strong>Despesas por categoria (mês)</strong>
+                  <span id="donutSubtitle">—</span>
+                </div>
+                <canvas id="donutCanvas"></canvas>
+                <div class="legend" id="donutLegend"></div>
+              </div>
+
+              <div class="chart-box">
+                <div class="chart-title">
+                  <strong>Fluxo mensal (últimos 6 meses)</strong>
+                  <span>Receitas x Despesas</span>
+                </div>
+                <canvas id="barCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUDGET -->
+      <section class="view" id="view-budget">
+        <div class="page-title">
+          <div>
+            <h2>Orçamento por categoria</h2>
+            <p>Defina limites mensais e acompanhe seus gastos.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddBudget">+ Adicionar orçamento</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="budgetList"></div>
+          <div class="empty hidden" id="budgetEmpty">Nenhum orçamento definido ainda.</div>
+        </div>
+      </section>
+
+      <!-- DAILY -->
+      <section class="view" id="view-daily">
+        <div class="page-title">
+          <div>
+            <h2>Planejamento do dia a dia</h2>
+            <p>Tarefas simples, rápidas e organizadas.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddDaily">+ Nova tarefa</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="dailyList"></div>
+          <div class="empty hidden" id="dailyEmpty">Nenhuma tarefa cadastrada.</div>
+        </div>
+      </section>
+
+      <!-- IDEAS -->
+      <section class="view" id="view-ideas">
+        <div class="page-title">
+          <div>
+            <h2>Banco de ideias</h2>
+            <p>Guarde ideias novas e revise quando quiser.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddIdea">+ Nova ideia</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="ideasList"></div>
+          <div class="empty hidden" id="ideasEmpty">Nenhuma ideia salva ainda.</div>
+        </div>
+      </section>
+
+      <!-- GOALS -->
+      <section class="view" id="view-goals">
+        <div class="page-title">
+          <div>
+            <h2>Metas e objetivos</h2>
+            <p>Defina metas com prazo e acompanhe o progresso.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddGoal">+ Nova meta</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="goalsList"></div>
+          <div class="empty hidden" id="goalsEmpty">Nenhuma meta cadastrada.</div>
+        </div>
+      </section>
+
+      <!-- HABITS -->
+      <section class="view" id="view-habits">
+        <div class="page-title">
+          <div>
+            <h2>Rastreador de hábitos</h2>
+            <p>Crie hábitos e acompanhe sua lista.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddHabit">+ Novo hábito</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="habitsList"></div>
+          <div class="empty hidden" id="habitsEmpty">Nenhum hábito cadastrado.</div>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="view" id="view-notes">
+        <div class="page-title">
+          <div>
+            <h2>Notas rápidas</h2>
+            <p>Anotações livres para lembrar depois.</p>
+          </div>
+          <div class="right">
+            <button class="btn-secondary" id="openAddNote">+ Nova nota</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="notesList"></div>
+          <div class="empty hidden" id="notesEmpty">Nenhuma nota salva ainda.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal" id="modalFinance">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>💰 Nova transação</h3>
+        <button class="close" data-close="modalFinance">×</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="txDate">Data</label>
+          <input id="txDate" type="date" />
+        </div>
+        <div class="form-group">
+          <label for="txType">Tipo</label>
+          <select id="txType">
+            <option value="income">Receita</option>
+            <option value="expense">Despesa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="txCategory">Categoria</label>
+          <select id="txCategory"></select>
+        </div>
+        <div class="form-group">
+          <label for="txValue">Valor (R$)</label>
+          <input id="txValue" type="number" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="txDesc">Descrição</label>
+        <input id="txDesc" type="text" placeholder="Ex: Mercado / Salário / Uber..." />
+      </div>
+
+      <button class="btn-primary" id="saveTx">Salvar transação</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalBudget">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📊 Novo orçamento</h3>
+        <button class="close" data-close="modalBudget">×</button>
+      </div>
+
+      <div class="form-group">
+        <label for="budgetCategory">Categoria de despesa</label>
+        <select id="budgetCategory"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="budgetLimit">Limite mensal (R$)</label>
+        <input id="budgetLimit" type="number" step="0.01" placeholder="0.00" />
+      </div>
+
+      <button class="btn-primary" id="saveBudget">Salvar orçamento</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalDaily">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📅 Nova tarefa</h3>
+        <button class="close" data-close="modalDaily">×</button>
+      </div>
+      <div class="form-group">
+        <label for="dailyTask">Tarefa</label>
+        <input id="dailyTask" type="text" placeholder="Digite sua tarefa..." />
+      </div>
+      <button class="btn-primary" id="saveDaily">Salvar tarefa</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalIdea">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>💡 Nova ideia</h3>
+        <button class="close" data-close="modalIdea">×</button>
+      </div>
+      <div class="form-group">
+        <label for="ideaText">Ideia</label>
+        <textarea id="ideaText" placeholder="Descreva sua ideia..."></textarea>
+      </div>
+      <button class="btn-primary" id="saveIdea">Salvar ideia</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalGoal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🎯 Nova meta</h3>
+        <button class="close" data-close="modalGoal">×</button>
+      </div>
+      <div class="form-group">
+        <label for="goalText">Meta</label>
+        <input id="goalText" type="text" placeholder="Ex: Juntar R$ 2.000" />
+      </div>
+      <div class="form-group">
+        <label for="goalDate">Prazo</label>
+        <input id="goalDate" type="date" />
+      </div>
+      <button class="btn-primary" id="saveGoal">Salvar meta</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalHabit">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✅ Novo hábito</h3>
+        <button class="close" data-close="modalHabit">×</button>
+      </div>
+      <div class="form-group">
+        <label for="habitText">Hábito</label>
+        <input id="habitText" type="text" placeholder="Ex: Beber 2L de água" />
+      </div>
+      <button class="btn-primary" id="saveHabit">Salvar hábito</button>
+    </div>
+  </div>
+
+  <div class="modal" id="modalNote">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📝 Nova nota</h3>
+        <button class="close" data-close="modalNote">×</button>
+      </div>
+      <div class="form-group">
+        <label for="noteText">Nota</label>
+        <textarea id="noteText" placeholder="Escreva sua nota..."></textarea>
+      </div>
+      <button class="btn-primary" id="saveNote">Salvar nota</button>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept=".json" style="display:none;" />
+
+  <script>
+    /* ========= Helpers ========= */
+    const qs = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => Array.from(el.querySelectorAll(s));
+
+    const money = (n) => {
+      const v = Number(n || 0);
+      return v.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    };
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    const todayISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    };
+
+    const monthISO = (d=new Date()) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
+
+    // Formata data ISO (YYYY-MM-DD) para DD/MM/YYYY sem conversão de fuso horário
+    const formatDateBR = (dateStr) => {
+      if (!dateStr) return '—';
+      const [year, month, day] = dateStr.split('-');
+      return `${day}/${month}/${year}`;
+    };
+
+    /* ========= Auth + Storage ========= */
+    const USERS_KEY = 'plannerpro:users';
+    const SESSION_KEY = 'plannerpro:session';
+
+    const getUsers = () => JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    const setUsers = (users) => localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+    const setSession = (email) => localStorage.setItem(SESSION_KEY, email);
+    const getSession = () => localStorage.getItem(SESSION_KEY);
+    const clearSession = () => localStorage.removeItem(SESSION_KEY);
+
+    let currentUser = null;
+
+    const ukey = (suffix) => `plannerpro:${currentUser.email}:${suffix}`;
+
+    const getArr = (suffix) => JSON.parse(localStorage.getItem(ukey(suffix)) || '[]');
+    const setArr = (suffix, arr) => localStorage.setItem(ukey(suffix), JSON.stringify(arr));
+
+    /* ========= Categories ========= */
+    const EXPENSE_CATEGORIES = [
+      'Alimentação','Transporte','Moradia','Contas','Saúde','Educação','Lazer','Assinaturas','Compras','Investimentos','Outros'
+    ];
+    const INCOME_CATEGORIES = [
+      'Salário','Freelance','Vendas','Investimentos','Presente','Reembolso','Outros'
+    ];
+
+    function refreshCategoryOptions() {
+      const type = qs('#txType').value;
+      const sel = qs('#txCategory');
+      const cats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function refreshBudgetCategoryOptions() {
+      const sel = qs('#budgetCategory');
+      sel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    /* ========= UI: auth forms ========= */
+    const authScreen = qs('#authScreen');
+    const app = qs('#app');
+
+    const loginForm = qs('#loginForm');
+    const registerForm = qs('#registerForm');
+
+    qs('#showRegister').addEventListener('click', () => {
+      loginForm.classList.add('hidden');
+      registerForm.classList.remove('hidden');
+    });
+
+    qs('#showLogin').addEventListener('click', () => {
+      registerForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = qs('#registerName').value.trim();
+      const username = qs('#registerUsername').value.trim();
+      const email = qs('#registerEmail').value.trim().toLowerCase();
+      const password = qs('#registerPassword').value;
+
+      const users = getUsers();
+      if (users.some(u => u.email === email)) {
+        alert('Este email já está cadastrado.');
+        return;
+      }
+
+      users.push({ name, username, email, password, createdAt: Date.now() });
+      setUsers(users);
+
+      alert('Cadastro criado! Faça login para continuar.');
+      registerForm.reset();
+      registerForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const email = qs('#loginEmail').value.trim().toLowerCase();
+      const password = qs('#loginPassword').value;
+
+      const users = getUsers();
+      const user = users.find(u => u.email === email && u.password === password);
+      if (!user) {
+        alert('Email ou senha incorretos.');
+        return;
+      }
+
+      startApp(user);
+    });
+
+    qs('#logoutBtn').addEventListener('click', () => {
+      currentUser = null;
+      clearSession();
+      app.style.display = 'none';
+      authScreen.style.display = 'flex';
+      loginForm.reset();
+    });
+
+    function startApp(user) {
+      currentUser = user;
+      setSession(user.email);
+
+      qs('#welcomeLine').textContent = `Olá, ${user.name}`;
+      qs('#userAvatar').textContent = (user.name || 'U').trim().charAt(0).toUpperCase();
+
+      authScreen.style.display = 'none';
+      app.style.display = 'block';
+
+      // defaults
+      qs('#txDate').value = todayISO();
+      qs('#financeMonth').value = monthISO();
+      refreshCategoryOptions();
+      refreshBudgetCategoryOptions();
+
+      // initial renders
+      renderAll();
+      selectView('home');
+    }
+
+    /* ========= Tabs ========= */
+    qsa('.tab', qs('#navTabs')).forEach(t => {
+      t.addEventListener('click', () => selectView(t.dataset.view));
+    });
+
+    function selectView(viewName) {
+      qsa('.tab', qs('#navTabs')).forEach(t => t.classList.toggle('active', t.dataset.view === viewName));
+      qsa('.view').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
+
+      if (viewName === 'finance') {
+        renderFinance();
+      } else if (viewName === 'home') {
+        renderHome();
+      } else if (viewName === 'budget') {
+        renderBudget();
+      }
+    }
+
+    /* ========= Modals ========= */
+    function openModal(id) { qs('#'+id).classList.add('show'); }
+    function closeModal(id) { qs('#'+id).classList.remove('show'); }
+
+    qsa('.close').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    qsa('.modal').forEach(m => {
+      m.addEventListener('click', (e) => {
+        if (e.target === m) m.classList.remove('show');
+      });
+    });
+
+    // Quick actions
+    qs('#quickAddFinance').addEventListener('click', () => { openModal('modalFinance'); });
+    qs('#quickAddTask').addEventListener('click', () => { openModal('modalDaily'); });
+    qs('#quickAddIdea').addEventListener('click', () => { openModal('modalIdea'); });
+
+    // Open buttons
+    qs('#openAddFinance').addEventListener('click', () => openModal('modalFinance'));
+    qs('#openAddBudget').addEventListener('click', () => openModal('modalBudget'));
+    qs('#openAddDaily').addEventListener('click', () => openModal('modalDaily'));
+    qs('#openAddIdea').addEventListener('click', () => openModal('modalIdea'));
+    qs('#openAddGoal').addEventListener('click', () => openModal('modalGoal'));
+    qs('#openAddHabit').addEventListener('click', () => openModal('modalHabit'));
+    qs('#openAddNote').addEventListener('click', () => openModal('modalNote'));
+
+    /* ========= Export / Import ========= */
+    qs('#exportData').addEventListener('click', () => {
+      const data = {
+        finances: getArr('finances'),
+        budgets: getArr('budgets'),
+        daily: getArr('daily'),
+        ideas: getArr('ideas'),
+        goals: getArr('goals'),
+        habits: getArr('habits'),
+        notes: getArr('notes'),
+        exportedAt: new Date().toISOString(),
+        user: currentUser.email
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `plannerpro-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      alert('✅ Dados exportados com sucesso!');
+    });
+
+    qs('#importData').addEventListener('click', () => {
+      qs('#importFile').click();
+    });
+
+    qs('#importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+
+          if (confirm('⚠️ Importar dados irá SUBSTITUIR todos os dados atuais. Continuar?')) {
+            if (data.finances) setArr('finances', data.finances);
+            if (data.budgets) setArr('budgets', data.budgets);
+            if (data.daily) setArr('daily', data.daily);
+            if (data.ideas) setArr('ideas', data.ideas);
+            if (data.goals) setArr('goals', data.goals);
+            if (data.habits) setArr('habits', data.habits);
+            if (data.notes) setArr('notes', data.notes);
+
+            renderAll();
+            alert('✅ Dados importados com sucesso!');
+          }
+        } catch (err) {
+          alert('❌ Erro ao importar arquivo. Verifique o formato JSON.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    /* ========= Data: Finance ========= */
+    qs('#txType').addEventListener('change', refreshCategoryOptions);
+
+    qs('#saveTx').addEventListener('click', () => {
+      const date = qs('#txDate').value || todayISO();
+      const type = qs('#txType').value;
+      const category = qs('#txCategory').value;
+      const value = Number(qs('#txValue').value);
+      const desc = qs('#txDesc').value.trim();
+
+      if (!desc) return alert('Informe uma descrição.');
+      if (!value || value <= 0) return alert('Informe um valor maior que 0.');
+
+      const arr = getArr('finances');
+      arr.push({
+        id: Date.now(),
+        date,
+        type,
+        category,
+        desc,
+        value
+      });
+      setArr('finances', arr);
+
+      qs('#txDate').value = todayISO();
+      qs('#txValue').value = '';
+      qs('#txDesc').value = '';
+      refreshCategoryOptions();
+
+      closeModal('modalFinance');
+      renderAll();
+      selectView('finance');
+    });
+
+    qs('#financeMonth').addEventListener('change', () => renderFinance());
+    qs('#financeFilterType').addEventListener('change', () => renderFinance());
+
+    function deleteTx(id) {
+      if (!confirm('Excluir esta transação?')) return;
+      let arr = getArr('finances');
+      arr = arr.filter(x => x.id !== id);
+      setArr('finances', arr);
+      renderAll();
+      renderFinance();
+    }
+
+    function financeForMonth(ym) {
+      const arr = getArr('finances');
+      return arr.filter(t => (t.date || '').slice(0,7) === ym);
+    }
+
+    function sumByType(arr, type) {
+      return arr.filter(t => t.type === type).reduce((s,t) => s + Number(t.value || 0), 0);
+    }
+
+    function renderFinance() {
+      const ym = qs('#financeMonth').value || monthISO();
+      const typeFilter = qs('#financeFilterType').value;
+
+      const monthArrAll = financeForMonth(ym);
+      const monthIncome = sumByType(monthArrAll, 'income');
+      const monthExpense = sumByType(monthArrAll, 'expense');
+      const monthBalance = monthIncome - monthExpense;
+
+      qs('#financeIncomePill').textContent = `Receitas: ${money(monthIncome)}`;
+      qs('#financeExpensePill').textContent = `Despesas: ${money(monthExpense)}`;
+      qs('#financeBalancePill').textContent = `Saldo: ${money(monthBalance)}`;
+
+      let monthArr = monthArrAll.slice().sort((a,b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+      if (typeFilter !== 'all') monthArr = monthArr.filter(t => t.type === typeFilter);
+
+      const tbody = qs('#financeTbody');
+      if (monthArr.length === 0) {
+        tbody.innerHTML = '';
+        qs('#financeTable').classList.add('hidden');
+        qs('#financeEmpty').classList.remove('hidden');
+      } else {
+        qs('#financeTable').classList.remove('hidden');
+        qs('#financeEmpty').classList.add('hidden');
+
+        tbody.innerHTML = monthArr.map(t => {
+          const pillClass = t.type === 'income' ? 'pill income' : 'pill expense';
+          const typeLabel = t.type === 'income' ? 'Receita' : 'Despesa';
+          const valueLabel = (t.type === 'income' ? '+' : '-') + ' ' + money(t.value);
+          return `
+            <tr>
+              <td>${formatDateBR(t.date)}</td>
+              <td><span class="${pillClass}">${typeLabel}</span></td>
+              <td><span class="pill">${t.category || '—'}</span></td>
+              <td>${escapeHtml(t.desc)}</td>
+              <td style="font-weight:900;">${valueLabel}</td>
+              <td><button class="btn-danger" onclick="deleteTx(${t.id})">Excluir</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderDonut(monthArrAll, ym);
+      renderBars();
+    }
+
+    /* ========= Budget ========= */
+    qs('#saveBudget').addEventListener('click', () => {
+      const category = qs('#budgetCategory').value;
+      const limit = Number(qs('#budgetLimit').value);
+
+      if (!limit || limit <= 0) return alert('Informe um limite maior que 0.');
+
+      const arr = getArr('budgets');
+      const existing = arr.find(b => b.category === category);
+      if (existing) {
+        existing.limit = limit;
+      } else {
+        arr.push({ id: Date.now(), category, limit });
+      }
+      setArr('budgets', arr);
+
+      qs('#budgetLimit').value = '';
+      refreshBudgetCategoryOptions();
+
+      closeModal('modalBudget');
+      renderAll();
+      selectView('budget');
+    });
+
+    function deleteBudget(id) {
+      if (!confirm('Excluir este orçamento?')) return;
+      let arr = getArr('budgets');
+      arr = arr.filter(x => x.id !== id);
+      setArr('budgets', arr);
+      renderAll();
+      renderBudget();
+    }
+
+    function renderBudget() {
+      const budgets = getArr('budgets');
+      const ym = monthISO();
+      const monthTx = financeForMonth(ym);
+
+      const box = qs('#budgetList');
+      const empty = qs('#budgetEmpty');
+
+      if (!budgets.length) {
+        box.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      box.innerHTML = budgets.map(b => {
+        const spent = monthTx
+          .filter(t => t.type === 'expense' && t.category === b.category)
+          .reduce((s, t) => s + Number(t.value || 0), 0);
+
+        const pct = Math.min(100, Math.round((spent / b.limit) * 100));
+        const isOver = spent > b.limit;
+        const statusClass = isOver ? 'btn-danger' : (pct > 80 ? 'btn-warn' : 'btn-success');
+        const statusText = isOver ? '⚠️ Acima do limite!' : (pct > 80 ? '⚠️ Próximo do limite' : '✅ Dentro do orçamento');
+
+        return `
+          <div class="budget-item">
+            <div class="budget-header">
+              <div class="budget-cat">${escapeHtml(b.category)}</div>
+              <button class="btn-danger" onclick="deleteBudget(${b.id})">Excluir</button>
+            </div>
+            <div class="budget-values">
+              <span>Gasto: ${money(spent)}</span>
+              <span>•</span>
+              <span>Limite: ${money(b.limit)}</span>
+              <span>•</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-bar" style="margin-top:10px;">
+              <div class="progress-fill" style="width:${pct}%; background: ${isOver ? 'linear-gradient(90deg, #ef4444, #dc2626)' : (pct > 80 ? 'linear-gradient(90deg, #f59e0b, #d97706)' : 'linear-gradient(90deg, #1e3a8a, #3b82f6)')}"></div>
+            </div>
+            <div style="margin-top:8px;">
+              <span class="${statusClass}" style="padding:6px 10px; border-radius:8px; font-size:.85em;">${statusText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ========= Charts ========= */
+    function ensureCanvasSize(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    const CATEGORY_COLORS = [
+      '#60a5fa','#3b82f6','#2563eb','#1e3a8a',
+      '#93c5fd','#7dd3fc','#38bdf8','#0ea5e9',
+      '#a78bfa','#f472b6','#f59e0b'
+    ];
+
+    function groupExpensesByCategory(arr) {
+      const map = new Map();
+      arr.filter(t => t.type === 'expense').forEach(t => {
+        const k = t.category || 'Outros';
+        map.set(k, (map.get(k) || 0) + Number(t.value || 0));
+      });
+      return Array.from(map.entries())
+        .map(([category, value]) => ({ category, value }))
+        .sort((a,b) => b.value - a.value);
+    }
+
+    function renderDonut(monthArrAll, ym) {
+      const donut = qs('#donutCanvas');
+      const legend = qs('#donutLegend');
+      const subtitle = qs('#donutSubtitle');
+
+      const data = groupExpensesByCategory(monthArrAll);
+      const total = data.reduce((s,x) => s + x.value, 0);
+
+      subtitle.textContent = total > 0 ? `Total: ${money(total)}` : 'Sem despesas no mês';
+      legend.innerHTML = '';
+
+      const { ctx, w, h } = ensureCanvasSize(donut);
+      ctx.clearRect(0,0,w,h);
+
+      const cx = w/2, cy = h/2;
+      const r = Math.min(w, h) * 0.34;
+      const thickness = Math.max(16, r * 0.42);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.strokeStyle = 'rgba(255,255,255,.08)';
+      ctx.lineWidth = thickness;
+      ctx.stroke();
+
+      if (total <= 0) {
+        ctx.fillStyle = 'rgba(255,255,255,.75)';
+        ctx.font = '700 14px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sem dados', cx, cy);
+        return;
+      }
+
+      let start = -Math.PI/2;
+      data.forEach((d, i) => {
+        const frac = d.value / total;
+        const end = start + frac * Math.PI * 2;
+        const color = CATEGORY_COLORS[i % CATEGORY_COLORS.length];
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, start, end);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = thickness;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        start = end;
+
+        const pct = Math.round(frac * 100);
+        legend.insertAdjacentHTML('beforeend', `
+          <div class="legend-item">
+            <span class="dot" style="background:${color}"></span>
+            <span>${escapeHtml(d.category)} • ${pct}%</span>
+          </div>
+        `);
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.font = '900 16px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Despesas', cx, cy - 6);
+
+      ctx.fillStyle = 'rgba(255,255,255,.70)';
+      ctx.font = '800 13px Segoe UI, sans-serif';
+      ctx.fillText(ym.split('-').reverse().join('/'), cx, cy + 14);
+    }
+
+    function monthsBack(n=6) {
+      const out = [];
+      const d = new Date();
+      d.setDate(1);
+      for (let i = n-1; i >= 0; i--) {
+        const x = new Date(d.getFullYear(), d.getMonth() - i, 1);
+        out.push(monthISO(x));
+      }
+      return out;
+    }
+
+    function renderBars() {
+      const canvas = qs('#barCanvas');
+      const { ctx, w, h } = ensureCanvasSize(canvas);
+      ctx.clearRect(0,0,w,h);
+
+      const months = monthsBack(6);
+      const all = getArr('finances');
+
+      const points = months.map(ym => {
+        const arr = all.filter(t => (t.date || '').slice(0,7) === ym);
+        return {
+          ym,
+          income: sumByType(arr, 'income'),
+          expense: sumByType(arr, 'expense')
+        };
+      });
+
+      const maxVal = Math.max(1, ...points.flatMap(p => [p.income, p.expense]));
+      const padding = { top: 18, right: 10, bottom: 34, left: 10 };
+      const plotW = w - padding.left - padding.right;
+      const plotH = h - padding.top - padding.bottom;
+
+      const gridLines = 4;
+      for (let i=0; i<=gridLines; i++){
+        const y = padding.top + (plotH * i / gridLines);
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(padding.left + plotW, y);
+        ctx.strokeStyle = 'rgba(255,255,255,.06)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      const groupW = plotW / points.length;
+      const barW = Math.min(22, groupW * 0.26);
+      const gap = Math.min(10, groupW * 0.08);
+
+      points.forEach((p, idx) => {
+        const xCenter = padding.left + groupW * idx + groupW/2;
+
+        const incomeH = (p.income / maxVal) * plotH;
+        const expenseH = (p.expense / maxVal) * plotH;
+
+        const xIncome = xCenter - barW - gap/2;
+        const xExpense = xCenter + gap/2;
+
+        const yIncome = padding.top + (plotH - incomeH);
+        const yExpense = padding.top + (plotH - expenseH);
+
+        roundRect(ctx, xIncome, yIncome, barW, incomeH, 8);
+        ctx.fillStyle = 'rgba(59,130,246,.85)';
+        ctx.fill();
+
+        roundRect(ctx, xExpense, yExpense, barW, expenseH, 8);
+        ctx.fillStyle = 'rgba(239,68,68,.72)';
+        ctx.fill();
+
+        const short = p.ym.slice(5,7) + '/' + p.ym.slice(2,4);
+        ctx.fillStyle = 'rgba(255,255,255,.60)';
+        ctx.font = '800 12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(short, xCenter, padding.top + plotH + 22);
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,.70)';
+      ctx.font = '800 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Azul = receitas | Vermelho = despesas', padding.left, 14);
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    /* ========= Daily / Ideas / Goals / Habits / Notes ========= */
+    qs('#saveDaily').addEventListener('click', () => {
+      const task = qs('#dailyTask').value.trim();
+      if (!task) return alert('Digite uma tarefa.');
+      const arr = getArr('daily');
+      arr.push({ id: Date.now(), task, completed: false });
+      setArr('daily', arr);
+      qs('#dailyTask').value = '';
+      closeModal('modalDaily');
+      renderAll(); selectView('daily');
+    });
+
+    qs('#saveIdea').addEventListener('click', () => {
+      const idea = qs('#ideaText').value.trim();
+      if (!idea) return alert('Digite uma ideia.');
+      const arr = getArr('ideas');
+      arr.push({ id: Date.now(), idea, createdAt: Date.now() });
+      setArr('ideas', arr);
+      qs('#ideaText').value = '';
+      closeModal('modalIdea');
+      renderAll(); selectView('ideas');
+    });
+
+    qs('#saveGoal').addEventListener('click', () => {
+      const goal = qs('#goalText').value.trim();
+      const date = qs('#goalDate').value;
+      if (!goal) return alert('Digite uma meta.');
+      if (!date) return alert('Escolha um prazo.');
+      const arr = getArr('goals');
+      arr.push({ id: Date.now(), goal, date, completed: false });
+      setArr('goals', arr);
+      qs('#goalText').value = '';
+      qs('#goalDate').value = '';
+      closeModal('modalGoal');
+      renderAll(); selectView('goals');
+    });
+
+    qs('#saveHabit').addEventListener('click', () => {
+      const habit = qs('#habitText').value.trim();
+      if (!habit) return alert('Digite um hábito.');
+      const arr = getArr('habits');
+      arr.push({ id: Date.now(), habit });
+      setArr('habits', arr);
+      qs('#habitText').value = '';
+      closeModal('modalHabit');
+      renderAll(); selectView('habits');
+    });
+
+    qs('#saveNote').addEventListener('click', () => {
+      const note = qs('#noteText').value.trim();
+      if (!note) return alert('Digite uma nota.');
+      const arr = getArr('notes');
+      arr.push({ id: Date.now(), note, createdAt: Date.now() });
+      setArr('notes', arr);
+      qs('#noteText').value = '';
+      closeModal('modalNote');
+      renderAll(); selectView('notes');
+    });
+
+    function toggleDaily(id) {
+      const arr = getArr('daily');
+      const item = arr.find(x => x.id === id);
+      if (item) item.completed = !item.completed;
+      setArr('daily', arr);
+      renderAll(); renderDaily();
+    }
+
+    function toggleGoal(id) {
+      const arr = getArr('goals');
+      const item = arr.find(x => x.id === id);
+      if (item) item.completed = !item.completed;
+      setArr('goals', arr);
+      renderAll(); renderGoals();
+    }
+
+    function delFrom(suffix, id) {
+      if (!confirm('Excluir este item?')) return;
+      let arr = getArr(suffix);
+      arr = arr.filter(x => x.id !== id);
+      setArr(suffix, arr);
+      renderAll();
+      renderDaily(); renderIdeas(); renderGoals(); renderHabits(); renderNotes(); renderFinance();
+    }
+
+    function renderDaily() {
+      const arr = getArr('daily').slice().sort((a,b) => (a.completed ? 1 : 0) - (b.completed ? 1 : 0) || b.id - a.id);
+      const box = qs('#dailyList');
+      const empty = qs('#dailyEmpty');
+
+      if (!arr.length) {
+        box.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      box.innerHTML = arr.map(d => `
+        <div class="item-card ${d.completed ? 'completed' : ''}">
+          <div class="item-header">
+            <div style="font-weight:800; ${d.completed ? 'text-decoration:line-through; opacity:.7;' : ''}">${escapeHtml(d.task)}</div>
+            <div class="item-actions">
+              <button class="btn-success" onclick="toggleDaily(${d.id})">${d.completed ? '↩️ Reabrir' : '✅ Concluir'}</button>
+              <button class="btn-danger" onclick="delFrom('daily', ${d.id})">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderIdeas() {
+      const arr = getArr('ideas').slice().sort((a,b) => (b.createdAt||b.id) - (a.createdAt||a.id));
+      const box = qs('#ideasList');
+      const empty = qs('#ideasEmpty');
+
+      if (!arr.length) {
+        box.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      box.innerHTML = arr.map(i => `
+        <div class="item-card">
+          <div class="item-header">
+            <div style="white-space:pre-wrap; line-height:1.55;">${escapeHtml(i.idea)}</div>
+            <button class="btn-danger" onclick="delFrom('ideas', ${i.id})">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderGoals() {
+      const arr = getArr('goals').slice().sort((a,b) => (a.completed ? 1 : 0) - (b.completed ? 1 : 0) || (a.date||'').localeCompare(b.date||''));
+      const box = qs('#goalsList');
+      const empty = qs('#goalsEmpty');
+
+      if (!arr.length) {
+        box.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      box.innerHTML = arr.map(g => `
+        <div class="item-card ${g.completed ? 'completed' : ''}">
+          <div class="item-header">
+            <div>
+              <div style="font-weight:900; margin-bottom:6px; ${g.completed ? 'text-decoration:line-through; opacity:.7;' : ''}">${escapeHtml(g.goal)}</div>
+              <div class="pill ${g.completed ? 'completed' : 'pending'}">Prazo: ${formatDateBR(g.date)}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-success" onclick="toggleGoal(${g.id})">${g.completed ? '↩️ Reabrir' : '✅ Concluir'}</button>
+              <button class="btn-danger" onclick="delFrom('goals', ${g.id})">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHabits() {
+      const arr = getArr('habits').slice().sort((a,b) => b.id - a.id);
+      const box = qs('#habitsList');
+      const empty = qs('#habitsEmpty');
+
+      if (!arr.length) {
+        box.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      box.innerHTML = arr.map(h => `
+        <div class="item-card">
+          <div class="item-header">
+            <div style="font-weight:800;">${escapeHtml(h.habit)}</div>
+            <button class="btn-danger" onclick="delFrom('habits', ${h.id})">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderNotes() {
+      const arr = getArr('notes').slice().sort((a,b) => (b.createdAt||b.id) - (a.createdAt||a.id));
+      const box = qs('#notesList');
+      const empty = qs('#notesEmpty');
+
+      if (!arr.length) {
+        box.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      box.innerHTML = arr.map(n => `
+        <div class="item-card">
+          <div class="item-header">
+            <div style="white-space:pre-wrap; line-height:1.55;">${escapeHtml(n.note)}</div>
+            <button class="btn-danger" onclick="delFrom('notes', ${n.id})">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ========= Home summary ========= */
+    function renderHome() {
+      const ym = qs('#financeMonth')?.value || monthISO();
+      const monthArr = financeForMonth(ym);
+      const mi = sumByType(monthArr, 'income');
+      const me = sumByType(monthArr, 'expense');
+      const mb = mi - me;
+
+      const all = getArr('finances');
+      const ti = sumByType(all, 'income');
+      const te = sumByType(all, 'expense');
+      const tb = ti - te;
+
+      qs('#kpiMonthBalance').textContent = money(mb);
+      qs('#kpiMonthLine').textContent = `Receitas ${money(mi)} • Despesas ${money(me)}`;
+
+      qs('#kpiTotalBalance').textContent = money(tb);
+      qs('#kpiTotalLine').textContent = `Entradas ${money(ti)} • Saídas ${money(te)}`;
+
+      const tasks = getArr('daily');
+      const tasksCompleted = tasks.filter(t => t.completed).length;
+      const tasksPct = tasks.length > 0 ? Math.round((tasksCompleted / tasks.length) * 100) : 0;
+      qs('#kpiTasks').textContent = `${tasksCompleted} / ${tasks.length}`;
+      qs('#kpiTasksProgress').style.width = tasksPct + '%';
+
+      const ideas = getArr('ideas');
+      qs('#kpiIdeas').textContent = ideas.length;
+      const lastIdea = ideas.slice().sort((a,b) => (b.createdAt||b.id) - (a.createdAt||a.id))[0];
+      qs('#kpiIdeasSub').textContent = lastIdea ? `última: ${truncate(lastIdea.idea, 34)}` : 'última: —';
+
+      const goals = getArr('goals');
+      const goalsCompleted = goals.filter(g => g.completed).length;
+      const goalsPct = goals.length > 0 ? Math.round((goalsCompleted / goals.length) * 100) : 0;
+      qs('#kpiGoals').textContent = `${goalsCompleted} / ${goals.length}`;
+      qs('#kpiGoalsProgress').style.width = goalsPct + '%';
+
+      const habits = getArr('habits');
+      qs('#kpiHabits').textContent = habits.length;
+
+      const notes = getArr('notes');
+      qs('#kpiNotes').textContent = notes.length;
+
+      const lastTx = all.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'') || b.id-a.id)[0];
+      if (!lastTx) {
+        qs('#kpiLastTx').textContent = '—';
+        qs('#kpiLastTxSub').textContent = '—';
+      } else {
+        const sign = lastTx.type === 'income' ? '+' : '-';
+        qs('#kpiLastTx').textContent = `${sign} ${money(lastTx.value)}`;
+        qs('#kpiLastTxSub').textContent = `${new Date(lastTx.date).toLocaleDateString('pt-BR')} • ${lastTx.category || '—'} • ${truncate(lastTx.desc, 26)}`;
+      }
+    }
+
+    function renderAll() {
+      renderHome();
+      renderDaily();
+      renderIdeas();
+      renderGoals();
+      renderHabits();
+      renderNotes();
+      renderFinance();
+      renderBudget();
+    }
+
+    /* ========= Safety ========= */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#039;");
+    }
+
+    function truncate(s, n) {
+      const t = String(s || '').replace(/\s+/g,' ').trim();
+      return t.length > n ? t.slice(0, n-1) + '…' : t;
+    }
+
+    /* ========= Auto-login ========= */
+    window.addEventListener('load', () => {
+      const email = getSession();
+      if (!email) return;
+
+      const users = getUsers();
+      const user = users.find(u => u.email === email);
+      if (user) startApp(user);
+      else clearSession();
+    });
+
+    /* ========= Re-draw charts on resize ========= */
+    window.addEventListener('resize', () => {
+      if (!currentUser) return;
+      renderFinance();
+    });
+  </script>
+</body>
+</html>
